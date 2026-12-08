@@ -1,0 +1,59 @@
+# Makan@XMUM
+
+A web app for XMUM students and staff: browse every canteen, its stalls, dishes and prices, see what's open right now, and rate dishes with stars and comments.
+
+> **Status:** UI prototype with dummy data. No backend yet: logins, reviews and favourites are saved in the browser (localStorage).
+
+## Run it
+
+Needs Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+Other commands: `npm run build` (production build), `npm start` (serve the build), `npm run lint`.
+
+## Features
+
+- **Canteens:** list with search, live "Open now / Closing soon / Closed" badge in Malaysia time, weekly opening hours (weekday and weekend), payment methods.
+- **Dishes:** grouped by stall, price, tags (halal, vegetarian, spicy, nuts, seafood, new), sold-out state, optional ingredients.
+- **Search and filters:** text search (name, stall, canteen, ingredients), category, dietary tags, "no nuts", max price, minimum rating, canteen, open now, hide sold out; sort by rating, reviews, price or name. "Show more" paging for big menus.
+- **Ratings:** 1–5 stars with comment, one review per person per dish (edit or delete), "I ate this" confirmation, rating breakdown, sort and filter reviews, "helpful" votes.
+- **Moderation (basic):** report button, blocked-word filter, minimum comment length.
+- **Home page:** top this week, specials and offers, top rated, budget picks under RM 7, new on the menu, latest reviews.
+- **Favourites** and a **My reviews** page.
+- **Languages:** English, 中文, Bahasa Melayu, Русский (switcher in the header; follows the browser language on first visit).
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `src/data/canteens.ts` | **Dummy** canteens, stalls and dishes. Replace with the real dataset. |
+| `src/data/seedReviews.ts` | Dummy reviews. |
+| `src/data/promotions.ts` | Dummy specials and offers. |
+| `src/lib/types.ts` | Data model (Canteen, Stall, Dish, Review, Promotion, CanteenAdmin…). |
+| `src/lib/i18n.ts` | All UI text in the 4 languages. Add a key to `en` and every other language. |
+| `src/lib/store.ts` | Browser-side state (login, reviews, favourites, language). Swap for API calls when the backend arrives. |
+| `src/lib/hours.ts` | Opening-hours logic (Malaysia time). |
+| `src/components/` | UI components. |
+| `src/app/` | Pages (Next.js App Router). |
+
+### Adding real data
+
+Each dish needs: `name`, `price`, `category`, `emoji`, `description`, and optionally `tags`, `ingredients`, `soldOut`, and translated names in `nameI18n` (e.g. `{ zh: "椰浆饭" }`). Dish ids are generated from the stall id and dish name.
+
+## Roadmap
+
+- XMUM email login (after approval from the IT office)
+- Real database and hosting (e.g. Supabase + Vercel)
+- Canteen admin accounts: each canteen edits its own menu, prices, sold-out status, discounts and offers (`Promotion` and `CanteenAdmin` types are ready)
+- Admin page for reported reviews
+- Price history (data field `priceHistory` already exists)
+- Ingredients and allergens for all dishes
+- Dish photos
+
+Not an official XMUM website.
