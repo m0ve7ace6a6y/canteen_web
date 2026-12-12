@@ -1,74 +1,69 @@
 import Link from "next/link";
 import { CanteenCard } from "@/components/CanteenCard";
-import { HomeSearch } from "@/components/HomeSearch";
-import { HomeSections } from "@/components/HomeSections";
+import { SearchBox } from "@/components/SearchBox";
 import { T } from "@/components/T";
-import { canteens, dishes } from "@/lib/data";
+import { WeeklyTop } from "@/components/WeeklyTop";
+import { canteens } from "@/lib/data";
 import type { Key } from "@/lib/i18n";
 
-const QUICK: { emoji: string; label: Key; href: string }[] = [
+const CATEGORIES: { emoji: string; label: Key; href: string }[] = [
   { emoji: "🍛", label: "cat.Rice", href: "/dishes?category=Rice" },
   { emoji: "🍜", label: "cat.Noodles", href: "/dishes?category=Noodles" },
-  { emoji: "🥗", label: "tag.vegetarian", href: "/dishes?tag=vegetarian" },
-  { emoji: "☪️", label: "tag.halal", href: "/dishes?tag=halal" },
-  { emoji: "🌶️", label: "tag.spicy", href: "/dishes?tag=spicy" },
-  { emoji: "💸", label: "quick.under7", href: "/dishes?max=7" },
+  { emoji: "🍝", label: "cat.Western", href: "/dishes?category=Western" },
+  { emoji: "🥐", label: "cat.Bread & Snacks", href: "/dishes?category=Bread%20%26%20Snacks" },
+  { emoji: "🍲", label: "cat.Soup", href: "/dishes?category=Soup" },
   { emoji: "🧋", label: "cat.Drinks", href: "/dishes?category=Drinks" },
+  { emoji: "🍧", label: "cat.Dessert", href: "/dishes?category=Dessert" },
+  { emoji: "☪️", label: "tag.halal", href: "/dishes?tag=halal" },
+  { emoji: "🥗", label: "tag.vegetarian", href: "/dishes?tag=vegetarian" },
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 text-white">
-        <div className="absolute -right-10 -top-10 select-none text-[12rem] leading-none opacity-15" aria-hidden>
-          🍜
-        </div>
-        <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20">
-          <p className="text-sm font-semibold uppercase tracking-widest text-white/80">
-            <T k="home.kicker" />
-          </p>
-          <h1 className="mt-2 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">
+      <section className="bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-16">
+          <h1 className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">
             <T k="home.title" />
           </h1>
-          <p className="mt-3 max-w-xl text-lg text-white/90">
-            <T k="home.subtitle" />
-          </p>
-          <HomeSearch />
-          <div className="mt-5 flex flex-wrap gap-2">
-            {QUICK.map((q) => (
-              <Link key={q.href} href={q.href} className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium ring-1 ring-white/30 backdrop-blur hover:bg-white/25">
-                {q.emoji} <T k={q.label} />
-              </Link>
-            ))}
-          </div>
-          <p className="mt-6 text-sm text-white/80">
-            <T k="home.stats" vars={{ c: canteens.length, d: dishes.length }} />
-          </p>
+          <SearchBox />
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
-        <section>
-          <div className="mb-4 flex items-end justify-between">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                🏫 <T k="home.canteens" />
-              </h2>
-              <p className="text-sm text-stone-500">
-                <T k="home.canteensSub" />
-              </p>
-            </div>
-            <Link href="/canteens" className="text-sm font-semibold text-orange-600 hover:underline">
-              <T k="home.seeAll" />
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:pt-10">
+        <h2 className="mb-3 text-xl font-bold tracking-tight sm:text-2xl">
+          <T k="home.categories" />
+        </h2>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-9 sm:px-0">
+          {CATEGORIES.map((c) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className="flex w-20 shrink-0 flex-col items-center gap-1 rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-stone-200/70 transition hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
+            >
+              <span className="text-3xl">{c.emoji}</span>
+              <span className="text-xs font-medium leading-tight text-stone-700">
+                <T k={c.label} />
+              </span>
             </Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {canteens.slice(0, 3).map((c) => (
+          ))}
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-6 sm:py-10 lg:grid-cols-[1fr_360px] lg:gap-10">
+        <section>
+          <h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">
+            🏫 <T k="home.canteens" />
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {canteens.map((c) => (
               <CanteenCard key={c.id} canteen={c} />
             ))}
           </div>
         </section>
-        <HomeSections />
+        <div className="order-first lg:order-none">
+          <WeeklyTop />
+        </div>
       </div>
     </>
   );

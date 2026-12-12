@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { dishesOfStall, formatPrice, getCanteen, getDish, getStall } from "@/lib/data";
+import { formatPrice, getCanteen, getDish, getStall } from "@/lib/data";
 import type { Key } from "@/lib/i18n";
 import { localized, useActivePromotions, useLang, useT } from "@/lib/store";
-import { DishCard } from "./DishCard";
 import { FavoriteButton } from "./FavoriteButton";
-import { OpenBadge } from "./OpenBadge";
+import { StallBadge } from "./OpenBadge";
+import { StallHoursDetail } from "./StallHours";
 import { ReviewSection } from "./Reviews";
 import { Tag } from "./Tag";
 
@@ -17,7 +17,6 @@ export function DishDetail({ id }: { id: string }) {
   const stall = getStall(dish.stallId)!;
   const canteen = getCanteen(dish.canteenId)!;
   const promo = useActivePromotions().find((p) => p.dishId === dish.id);
-  const more = dishesOfStall(stall.id).filter((d) => d.id !== dish.id).slice(0, 4);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
@@ -32,7 +31,7 @@ export function DishDetail({ id }: { id: string }) {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <div className="flex flex-col gap-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/70 sm:flex-row">
-            <div className="relative grid h-44 w-full shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100 text-8xl sm:w-44">
+            <div className="relative grid h-32 w-full shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100 text-7xl sm:h-44 sm:w-44 sm:text-8xl">
               <span className={dish.soldOut ? "opacity-40 grayscale" : ""}>{dish.emoji}</span>
               {dish.soldOut && (
                 <span className="absolute bottom-2 rounded-full bg-stone-800 px-3 py-1 text-xs font-semibold text-white">{t("dish.soldOutToday")}</span>
@@ -69,39 +68,23 @@ export function DishDetail({ id }: { id: string }) {
                 <Link href={`/canteens/${canteen.id}`} className="font-medium text-stone-800 hover:text-orange-600">
                   {localized(lang, canteen.name, canteen.nameI18n)}
                 </Link>
-                <OpenBadge canteen={canteen} detailed />
+                <StallBadge stall={stall} detailed />
               </div>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer text-stone-500 hover:text-stone-800">🕒 {t("canteen.hours")}</summary>
+                <div className="mt-2">
+                  <StallHoursDetail stall={stall} />
+                </div>
+              </details>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/70">
-            <h2 className="font-semibold">{t("dish.ingredients")}</h2>
-            {dish.ingredients?.length ? (
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {dish.ingredients.map((i) => (
-                  <li key={i} className="rounded-full bg-stone-100 px-2.5 py-1 text-sm text-stone-700">
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm text-stone-500">{t("dish.noIngredients")}</p>
-            )}
-            {dish.tags.includes("contains-nuts") && (
-              <p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">⚠️ {t("dish.containsNuts")}</p>
-            )}
-          </div>
-
-          {more.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-lg font-semibold">{t("dish.moreFrom", { stall: stall.name })}</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {more.map((d) => (
-                  <DishCard key={d.id} dish={d} showPlace={false} />
-                ))}
-              </div>
-            </section>
-          )}
+          {dish.ingredients?.length ? (
+            <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/70">
+              <h2 className="font-semibold">{t("dish.ingredients")}</h2>
+              <p className="mt-1 text-sm text-stone-600">{dish.ingredients.join(", ")}</p>
+            </div>
+          ) : null}
         </div>
 
         <div>

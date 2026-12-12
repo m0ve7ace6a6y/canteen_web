@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { canteens, dishesOfCanteen, stallsOf } from "@/lib/data";
-import { openStatus } from "@/lib/hours";
+import { canteenStatus } from "@/lib/hours";
 import { useNow, useT } from "@/lib/store";
 import { CanteenCard } from "./CanteenCard";
 
@@ -14,7 +14,7 @@ export function CanteenList() {
 
   const query = q.trim().toLowerCase();
   const list = canteens.filter((c) => {
-    if (openOnly && now && !openStatus(c, now).open) return false;
+    if (openOnly && now && canteenStatus(stallsOf(c.id), now).open === 0) return false;
     if (!query) return true;
     const hay = [
       c.name,

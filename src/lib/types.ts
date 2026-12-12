@@ -1,28 +1,38 @@
-export type DayHours = { open: string; close: string } | null;
+/** One opening interval. `close` may go past midnight: "24:00" = midnight, "26:00" = 2 AM next day. */
+export type Interval = { open: string; close: string };
 
-/** Index 0 = Sunday … 6 = Saturday (same as Date#getDay). */
-export type WeeklyHours = [DayHours, DayHours, DayHours, DayHours, DayHours, DayHours, DayHours];
+/** Index 0 = Sunday … 6 = Saturday. An empty list means closed that day (e.g. the off day). */
+export type WeeklyHours = [Interval[], Interval[], Interval[], Interval[], Interval[], Interval[], Interval[]];
 
+/** A block on campus (B1, D6, LY3…). Opening hours belong to each stall. */
 export type Canteen = {
   id: string;
   name: string;
   nameI18n?: I18nText;
   location: string;
   description: string;
-  hours: WeeklyHours;
-  /** Short note such as "Reduced hours during semester break". */
-  hoursNote?: string;
-  paymentMethods: string[];
-  seats?: number;
+  descriptionI18n?: I18nText;
   accent: string; // tailwind gradient classes for the cover
   emoji: string;
 };
 
+/** A shop inside a block, from the official cafeteria operation hours table. */
 export type Stall = {
   id: string;
   canteenId: string;
+  lot: string;
   name: string;
+  /** Cuisine in English, e.g. "Middle East Cuisine". */
   cuisine: string;
+  cuisineI18n?: I18nText;
+  hours: WeeklyHours;
+  /** Extra hours text from the table, e.g. "9 PM – 12 AM: BBQ supper". */
+  hoursNote?: string;
+  /** Closure during Chinese New Year / semester break (inclusive, YYYY-MM-DD). */
+  closures?: { from: string; to: string }[];
+  /** Special hours during the break instead of a closure. */
+  breakNote?: string;
+  comingSoon?: boolean;
 };
 
 export type DishCategory =

@@ -1,584 +1,285 @@
-// DUMMY DATA. These canteens, stalls, dishes and prices are made up for
-// building the UI. Replace this file with the real dataset (≈70 canteens).
+// Canteens (blocks) and stalls come from the official "Cafeteria Operation
+// Hour" table. Dishes are still DUMMY DATA (see dummyMenus.ts) until the
+// full menu dataset is collected.
 
-import type { Canteen, Dish, DishCategory, DishTag, Stall, WeeklyHours } from "@/lib/types";
+import type { Canteen, Dish, Interval, Stall, WeeklyHours } from "@/lib/types";
+import { dummyMenu } from "./dummyMenus";
 
-const weekday = (open: string, close: string) => ({ open, close });
+// ---------- hour helpers ----------
 
-const MON_SAT = (open: string, close: string, sat?: [string, string]): WeeklyHours => [
-  null,
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  sat ? weekday(sat[0], sat[1]) : null,
+const iv = (open: string, close: string): Interval => ({ open, close });
+
+/** Same hours every day. */
+const daily = (...ivs: Interval[]): WeeklyHours => [ivs, ivs, ivs, ivs, ivs, ivs, ivs];
+
+/** Mon–Fri and Sat–Sun hours. */
+const weekdayWeekend = (weekday: Interval[], weekend: Interval[]): WeeklyHours => [
+  weekend,
+  weekday,
+  weekday,
+  weekday,
+  weekday,
+  weekday,
+  weekend,
 ];
 
-const EVERY_DAY = (open: string, close: string): WeeklyHours => [
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-  weekday(open, close),
-];
+/** Close on an off day (0 = Sunday, 6 = Saturday). */
+const offOn = (hours: WeeklyHours, day: number): WeeklyHours =>
+  hours.map((h, i) => (i === day ? [] : h)) as WeeklyHours;
+
+const SAT = 6;
+const SUN = 0;
+
+/** "14/02/26" → "2026-02-14" */
+const d = (dmy: string) => {
+  const [dd, mm, yy] = dmy.split("/");
+  return `20${yy}-${mm}-${dd}`;
+};
+const closed = (from: string, to = from) => [{ from: d(from), to: d(to) }];
+
+// ---------- canteens (blocks) ----------
 
 export const canteens: Canteen[] = [
   {
-    id: "central-canteen",
-    name: "Central Canteen",
-    location: "Ground floor, Block A",
-    description: "The biggest food hall on campus, with rice, noodles and western stalls under one roof.",
-    hours: MON_SAT("07:30", "20:00", ["08:00", "15:00"]),
-    paymentMethods: ["Cash", "Campus card", "DuitNow QR", "Touch 'n Go"],
-    seats: 420,
-    accent: "from-orange-400 to-rose-500",
-    emoji: "🍛",
-  },
-  {
-    id: "lakeside-cafe",
-    name: "Lakeside Café",
-    location: "Beside the lake, near Block B",
-    description: "Coffee, toast and light bites with a view. Popular for study breaks.",
-    hours: EVERY_DAY("08:00", "22:00"),
-    paymentMethods: ["DuitNow QR", "Touch 'n Go", "Card"],
-    seats: 80,
+    id: "b1",
+    name: "Block B1",
+    location: "B1, ground floor",
+    description: "Middle Eastern, Central Asian and Asian restaurants, poke bowls and a bakery.",
+    descriptionI18n: { zh: "中东餐、中亚餐、亚洲餐、夏威夷盖饭和烘焙店。" },
     accent: "from-sky-400 to-indigo-500",
-    emoji: "☕",
+    emoji: "🥙",
   },
   {
-    id: "residence-canteen",
-    name: "Residence Hall Canteen",
-    location: "Student Residence, Level 1",
-    description: "Late-night dinners and supper for students living on campus.",
-    hours: EVERY_DAY("11:00", "23:30"),
-    hoursNote: "Open until 1:00 AM during exam weeks",
-    paymentMethods: ["Cash", "DuitNow QR", "Touch 'n Go"],
-    seats: 200,
-    accent: "from-violet-400 to-fuchsia-500",
-    emoji: "🌙",
-  },
-  {
-    id: "block-d-foodcourt",
-    name: "Block D Food Court",
-    location: "Level 2, Block D",
-    description: "Quick lunches between lectures: noodles, chicken rice and a vegetarian stall.",
-    hours: MON_SAT("08:00", "17:00"),
-    hoursNote: "Closed during semester break",
-    paymentMethods: ["Cash", "Campus card", "DuitNow QR"],
-    seats: 260,
-    accent: "from-emerald-400 to-teal-500",
+    id: "d6",
+    name: "Block D6",
+    location: "D6, ground floor, level 1 and level 2",
+    description: "The biggest food court: Chinese, Malaysian, Thai, Korean, Nyonya, HK café, milk tea and a convenience store.",
+    descriptionI18n: { zh: "最大的美食广场：中餐、南洋、泰国、韩国、娘惹、港式茶餐厅、奶茶和便利店。" },
+    accent: "from-orange-400 to-rose-500",
     emoji: "🍜",
   },
   {
-    id: "library-kiosk",
-    name: "Library Corner Kiosk",
-    location: "Library entrance",
-    description: "Grab-and-go snacks, buns and drinks. No seating, but quick.",
-    hours: MON_SAT("08:30", "21:00", ["10:00", "18:00"]),
-    paymentMethods: ["DuitNow QR", "Touch 'n Go"],
-    accent: "from-amber-400 to-yellow-500",
-    emoji: "🥐",
+    id: "ly3",
+    name: "Block LY3",
+    location: "LY3, ground floor, level 1 and level 2",
+    description: "Mala hotpot, Muslim Chinese, Japanese hot plate, Chinese cuisine, fruit and a mini market open late.",
+    descriptionI18n: { zh: "麻辣香锅、穆斯林中餐、日式铁板烧、中餐、水果，以及营业到深夜的超市。" },
+    accent: "from-emerald-400 to-teal-500",
+    emoji: "🍲",
+  },
+  {
+    id: "music-island",
+    name: "Music Island",
+    location: "Music Island, ground floor",
+    description: "Lakefront café, open until midnight.",
+    descriptionI18n: { zh: "湖边咖啡厅，营业到午夜。" },
+    accent: "from-amber-400 to-orange-500",
+    emoji: "☕",
+  },
+  {
+    id: "a3",
+    name: "Block A3",
+    location: "A3, ground floor",
+    description: "Coffee chain café.",
+    descriptionI18n: { zh: "连锁咖啡店。" },
+    accent: "from-yellow-400 to-amber-500",
+    emoji: "🧋",
+  },
+  {
+    id: "iaec",
+    name: "International Academic Exchange Centre (IAEC)",
+    nameI18n: { zh: "国际学术交流中心 (IAEC)" },
+    location: "IAEC, ground floor and lower ground",
+    description: "Coffee and a sit-down Chinese restaurant.",
+    descriptionI18n: { zh: "咖啡店和中餐厅。" },
+    accent: "from-stone-400 to-amber-600",
+    emoji: "🏛️",
   },
 ];
 
-export const stalls: Stall[] = [
-  { id: "cc-malay", canteenId: "central-canteen", name: "Selera Kampung", cuisine: "Malay" },
-  { id: "cc-chinese", canteenId: "central-canteen", name: "Ah Seng Economy Rice", cuisine: "Chinese" },
-  { id: "cc-western", canteenId: "central-canteen", name: "Grill Box", cuisine: "Western" },
-  { id: "cc-drinks", canteenId: "central-canteen", name: "Teh Tarik Corner", cuisine: "Drinks" },
-  { id: "lc-cafe", canteenId: "lakeside-cafe", name: "Lakeside Coffee Bar", cuisine: "Café" },
-  { id: "lc-bakery", canteenId: "lakeside-cafe", name: "Crumbs Bakery", cuisine: "Bakery" },
-  { id: "rc-mamak", canteenId: "residence-canteen", name: "Mamak 24", cuisine: "Mamak" },
-  { id: "rc-korean", canteenId: "residence-canteen", name: "Seoul Bites", cuisine: "Korean" },
-  { id: "rc-dessert", canteenId: "residence-canteen", name: "Sweet Spot", cuisine: "Dessert" },
-  { id: "bd-noodle", canteenId: "block-d-foodcourt", name: "Noodle House", cuisine: "Chinese" },
-  { id: "bd-chicken", canteenId: "block-d-foodcourt", name: "Hainan Chicken Rice", cuisine: "Chinese" },
-  { id: "bd-veg", canteenId: "block-d-foodcourt", name: "Green Leaf Vegetarian", cuisine: "Vegetarian" },
-  { id: "lk-kiosk", canteenId: "library-kiosk", name: "Corner Kiosk", cuisine: "Snacks" },
-];
+// ---------- stalls ----------
 
-type DishInput = {
-  name: string;
-  price: number;
-  category: DishCategory;
-  emoji: string;
-  description: string;
-  tags?: DishTag[];
-  ingredients?: string[];
-  priceHistory?: { date: string; price: number }[];
-  soldOut?: boolean;
-};
+type StallInput = Omit<Stall, "id" | "canteenId"> & { menu?: string };
 
-function slug(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+function block(canteenId: string, list: StallInput[]): (Stall & { menu?: string })[] {
+  return list.map((s) => ({ ...s, id: `${canteenId}-${s.lot.toLowerCase()}`, canteenId }));
 }
 
-function menu(stallId: string, items: DishInput[]): Dish[] {
-  const stall = stalls.find((s) => s.id === stallId);
-  if (!stall) throw new Error(`Unknown stall ${stallId}`);
-  return items.map((item) => ({
-    id: `${stallId}-${slug(item.name)}`,
-    stallId,
-    canteenId: stall.canteenId,
-    tags: [],
-    ...item,
-  }));
-}
-
-export const dishes: Dish[] = [
-  ...menu("cc-malay", [
+const allStalls = [
+  ...block("b1", [
     {
-      name: "Nasi Lemak Ayam Goreng",
-      price: 8.5,
-      category: "Rice",
-      emoji: "🍛",
-      description: "Coconut rice with fried chicken, sambal, egg, anchovies and peanuts.",
-      tags: ["halal", "spicy", "contains-nuts"],
-      ingredients: ["Coconut rice", "Fried chicken", "Sambal", "Boiled egg", "Anchovies", "Peanuts", "Cucumber"],
-      priceHistory: [
-        { date: "2026-02-01", price: 7.5 },
-        { date: "2026-09-01", price: 8.0 },
+      lot: "G04", name: "Sapid", cuisine: "Middle East Cuisine", cuisineI18n: { zh: "中东餐馆" },
+      hours: weekdayWeekend([iv("09:00", "21:00")], [iv("10:00", "21:00")]), menu: "middle-east",
+    },
+    {
+      lot: "G05", name: "Restea", cuisine: "Asian Cuisine", cuisineI18n: { zh: "亚洲餐馆" },
+      hours: weekdayWeekend([iv("10:00", "22:00")], [iv("10:00", "21:00")]), closures: closed("14/02/26", "15/02/26"), menu: "asian",
+    },
+    {
+      lot: "G06", name: "Astana Restaurant", cuisine: "Central Asian Cuisine", cuisineI18n: { zh: "中亚餐" },
+      hours: offOn(daily(iv("11:00", "22:00")), SAT), closures: closed("06/02/26", "08/02/26"), menu: "central-asian",
+    },
+    {
+      lot: "G07", name: "Poke Bowl Rice", cuisine: "Poke Bowl", cuisineI18n: { zh: "夏威夷日式盖饭" },
+      hours: offOn(daily(iv("10:00", "20:00")), SAT), closures: closed("13/02/26", "19/02/26"), menu: "poke",
+    },
+    {
+      lot: "G08", name: "Zone U Bakery", cuisine: "Bakery Shop", cuisineI18n: { zh: "烘焙店" },
+      hours: offOn(weekdayWeekend([iv("07:00", "19:00")], [iv("08:00", "19:00")]), SAT),
+      hoursNote: "Sunday & public holidays: 8:00 AM – 7:00 PM",
+      closures: closed("08/02/26", "22/02/26"), menu: "bakery",
+    },
+  ]),
+  ...block("d6", [
+    {
+      lot: "G01", name: "Mynews.com", cuisine: "Convenience Store", cuisineI18n: { zh: "便利店" },
+      hours: offOn(daily(iv("08:00", "22:00")), SUN), menu: "convenience",
+    },
+    {
+      lot: "G02", name: "Let's Kopitiam", cuisine: "Malaysian Cuisine", cuisineI18n: { zh: "南洋咖啡" },
+      hours: daily(iv("09:00", "21:00")), closures: closed("14/02/26", "21/02/26"), menu: "kopitiam",
+    },
+    {
+      lot: "G03", name: "Under Tree 大树下", cuisine: "Chinese Cuisine", cuisineI18n: { zh: "中餐" },
+      hours: offOn(daily(iv("10:00", "21:00")), SAT), closures: closed("21/01/26", "22/02/26"), menu: "chinese",
+    },
+    {
+      lot: "G04", name: "Tuk Tuk Thai & Taro", cuisine: "Taro Ball Shaved Ice · Thai Cuisine", cuisineI18n: { zh: "芋圆冰 · 泰国餐" },
+      hours: [
+        [iv("10:30", "23:00")],
+        [iv("10:30", "24:00")],
+        [iv("10:30", "24:00")],
+        [iv("10:30", "24:00")],
+        [iv("10:30", "24:00")],
+        [iv("10:30", "23:00")],
+        [iv("10:30", "23:00")],
       ],
+      closures: closed("17/02/26", "20/02/26"), menu: "thai",
     },
     {
-      name: "Nasi Goreng Kampung",
-      price: 7.0,
-      category: "Rice",
-      emoji: "🍳",
-      description: "Village-style fried rice with anchovies, kangkung and a fried egg.",
-      tags: ["halal", "spicy"],
+      lot: "G05", name: "Express Delight House 夏一城", cuisine: "Fruits · Snacks & Beverages", cuisineI18n: { zh: "水果 · 小吃与饮料" },
+      hours: daily(iv("06:00", "24:00")), menu: "fruit-snacks",
     },
     {
-      name: "Mee Rebus",
-      price: 6.5,
-      category: "Noodles",
-      emoji: "🍜",
-      description: "Yellow noodles in a thick, sweet potato gravy with lime and green chilli.",
-      tags: ["halal"],
+      lot: "101", name: "Momoyo", cuisine: "Milk Tea · Ice Cream", cuisineI18n: { zh: "奶茶店 · 雪糕" },
+      hours: daily(iv("11:00", "22:00")), closures: closed("14/02/26", "21/02/26"), menu: "milk-tea",
     },
     {
-      name: "Ayam Masak Merah Set",
-      price: 9.0,
-      category: "Rice",
-      emoji: "🍗",
-      description: "Chicken in tomato chilli sauce with rice and two vegetables.",
-      tags: ["halal", "spicy"],
+      lot: "102", name: "Da Cheng Xiao Shi 大城小食", cuisine: "Chinese Mix Rice", cuisineI18n: { zh: "杂菜饭" },
+      hours: daily(iv("07:00", "20:00")), closures: closed("13/02/26", "21/02/26"), menu: "mix-rice",
     },
     {
-      name: "Sup Ayam",
-      price: 6.0,
-      category: "Soup",
-      emoji: "🍲",
-      description: "Clear chicken soup with potato and carrot, served with rice.",
-      tags: ["halal"],
-    },
-  ]),
-  ...menu("cc-chinese", [
-    {
-      name: "Economy Rice (2 Veg + 1 Meat)",
-      price: 7.5,
-      category: "Rice",
-      emoji: "🍱",
-      description: "Pick any two vegetables and one meat from the counter.",
-      priceHistory: [{ date: "2026-03-01", price: 7.0 }],
+      lot: "103", name: "Shu Zhi Wei 蜀之味", cuisine: "Sichuan Cuisine · Chinese Noodles", cuisineI18n: { zh: "四川菜 · 中式面食" },
+      hours: daily(iv("10:00", "20:00"), iv("21:00", "24:00")), hoursNote: "9:00 PM – 12:00 AM: BBQ supper (烧烤)",
+      closures: closed("12/02/26", "22/02/26"), menu: "sichuan",
     },
     {
-      name: "Sweet & Sour Pork Rice",
-      price: 9.5,
-      category: "Rice",
-      emoji: "🍖",
-      description: "Crispy pork in sweet and sour sauce with steamed rice.",
+      lot: "104", name: "Restoran Blossom", cuisine: "Chicken Rice · Wantan Mee", cuisineI18n: { zh: "鸡饭 · 云吞面" },
+      hours: daily(iv("09:00", "20:00")), closures: closed("12/02/26", "22/02/26"), menu: "chicken-rice",
     },
     {
-      name: "Steamed Fish Rice",
-      price: 11.0,
-      category: "Rice",
-      emoji: "🐟",
-      description: "Steamed fish fillet with ginger soy, rice and vegetables.",
-      tags: ["seafood"],
+      lot: "105", name: "Takwa Mee Tarik", cuisine: "Chinese Muslim Cuisine", cuisineI18n: { zh: "中国兰州拉面" },
+      hours: daily(iv("10:30", "19:30")), closures: closed("01/02/26", "20/02/26"), menu: "lanzhou",
     },
     {
-      name: "Braised Tofu Rice",
-      price: 6.5,
-      category: "Rice",
-      emoji: "🍚",
-      description: "Soft tofu braised with mushroom and soy, served with rice.",
-      tags: ["vegetarian"],
+      lot: "201", name: "Uniq Arabura", cuisine: "Middle East / Asian Cuisine", cuisineI18n: { zh: "中东/亚洲美食" },
+      hours: offOn(daily(iv("09:00", "21:00")), SUN),
+      breakNote: "No closure. 16–18 Feb 2026: 10:00 AM – 9:00 PM; 19–21 Feb 2026: 12:00 PM – 11:00 PM",
+      menu: "middle-east",
+    },
+    {
+      lot: "202", name: "Nyonya Kitchen", cuisine: "Nyonya Cuisine", cuisineI18n: { zh: "娘惹美食" },
+      hours: offOn(daily(iv("09:00", "21:00")), SUN), closures: closed("16/02/26", "19/02/26"), menu: "nyonya",
+    },
+    {
+      lot: "203", name: "U&I", cuisine: "American Breakfast", cuisineI18n: { zh: "美式早餐" },
+      hours: offOn(daily(iv("08:00", "19:00")), SUN), closures: closed("16/02/26", "18/02/26"), menu: "breakfast",
+    },
+    {
+      lot: "204", name: "Five Fingers 五指山", cuisine: "Korean Cuisine", cuisineI18n: { zh: "韩国餐" },
+      hours: daily(iv("10:00", "20:00")), closures: closed("16/02/26", "18/02/26"), menu: "korean",
+    },
+    {
+      lot: "205", name: "Simple Delicious 回味面馆", cuisine: "Chinese Noodles", cuisineI18n: { zh: "中式面食" },
+      hours: offOn(daily(iv("09:00", "20:00")), SAT), closures: closed("14/02/26", "22/02/26"), menu: "noodles",
+    },
+    {
+      lot: "206", name: "Thumbs Up 大拇指", cuisine: "Asian / Western Cuisine", cuisineI18n: { zh: "亚洲美食 / 西餐" },
+      hours: daily(iv("10:00", "20:00")), closures: closed("16/02/26", "18/02/26"), menu: "western",
+    },
+    {
+      lot: "207", name: "Little Cloud HK Café 小云冰室", cuisine: "Hong Kong Style Cuisine", cuisineI18n: { zh: "港式茶餐厅" },
+      hours: daily(iv("09:00", "21:00")), closures: closed("14/02/26", "21/02/26"), menu: "hk-cafe",
     },
   ]),
-  ...menu("cc-western", [
+  ...block("ly3", [
     {
-      name: "Chicken Chop",
-      price: 13.0,
-      category: "Western",
-      emoji: "🍗",
-      description: "Grilled chicken chop with black pepper sauce, fries and coleslaw.",
-      tags: ["halal"],
-      ingredients: ["Chicken thigh", "Black pepper sauce", "Fries", "Coleslaw", "Baked beans"],
-      priceHistory: [{ date: "2026-01-15", price: 12.0 }],
+      lot: "G10", name: "3E", cuisine: "Mini Market", cuisineI18n: { zh: "超市" },
+      hours: daily(iv("08:00", "26:00")), breakNote: "No closure. 16–21 Feb 2026: 10:00 AM – 10:00 PM", menu: "convenience",
     },
     {
-      name: "Fish & Chips",
-      price: 14.0,
-      category: "Western",
-      emoji: "🐟",
-      description: "Battered dory with fries, tartar sauce and salad.",
-      tags: ["halal", "seafood"],
+      lot: "101", name: "Uni Hotpot 有你香锅", cuisine: "Mala Hotpot", cuisineI18n: { zh: "麻辣香锅" },
+      hours: daily(iv("09:30", "21:00")), closures: closed("14/02/26", "21/02/26"), menu: "mala",
     },
     {
-      name: "Spaghetti Bolognese",
-      price: 11.5,
-      category: "Western",
-      emoji: "🍝",
-      description: "Beef bolognese sauce on spaghetti with parmesan.",
-      tags: ["halal"],
+      lot: "102", name: "Takwa Muslim Stir Fry 中国穆斯林小炒", cuisine: "Muslim Chinese Cuisine", cuisineI18n: { zh: "穆斯林中餐" },
+      hours: daily(iv("08:00", "20:00")), closures: closed("14/02/26", "19/02/26"), menu: "muslim-chinese",
     },
     {
-      name: "Mushroom Soup & Garlic Bread",
-      price: 7.5,
-      category: "Soup",
-      emoji: "🥣",
-      description: "Creamy mushroom soup with two slices of garlic bread.",
-      tags: ["halal", "vegetarian"],
+      lot: "103", name: "Kami Cemerlang", cuisine: "Chinese Cuisine", cuisineI18n: { zh: "中餐" },
+      hours: daily(iv("11:00", "20:30")), closures: closed("14/02/26", "22/02/26"), menu: "chinese",
+    },
+    { lot: "104", name: "Coming soon", cuisine: "", hours: daily(), comingSoon: true },
+    {
+      lot: "105", name: "Castle in the Sky 膳一城", cuisine: "Fruits · Snacks & Beverages", cuisineI18n: { zh: "水果 · 小吃与饮料" },
+      hours: daily(iv("08:00", "21:00")), closures: closed("14/02/26", "19/02/26"), menu: "fruit-snacks",
     },
     {
-      name: "Beef Burger",
-      price: 12.5,
-      category: "Western",
-      emoji: "🍔",
-      description: "Beef patty, cheese, lettuce and tomato with fries.",
-      tags: ["halal", "new"],
+      lot: "106", name: "Xiao Jiu Zhou 小九州", cuisine: "Chinese Cuisine", cuisineI18n: { zh: "中餐" },
+      hours: offOn(daily(iv("10:00", "20:00")), SAT), closures: closed("10/02/26", "20/02/26"), menu: "chinese",
+    },
+    {
+      lot: "107", name: "Mad Plate Express", cuisine: "Hot Plate Japanese Food", cuisineI18n: { zh: "日式铁板烧饭" },
+      hours: daily(iv("10:00", "20:00")), closures: closed("13/02/26", "19/02/26"), menu: "japanese",
+    },
+    { lot: "108", name: "Coming soon", cuisine: "", hours: daily(), comingSoon: true },
+    {
+      lot: "109", name: "Yummi", cuisine: "Chinese Cuisine", cuisineI18n: { zh: "中餐" },
+      hours: daily(iv("08:00", "20:00")), closures: closed("14/02/26", "19/02/26"), menu: "chinese",
+    },
+    {
+      lot: "2F", name: "In The Campus 园子里", cuisine: "Asian Fusion", cuisineI18n: { zh: "亚洲美食" },
+      hours: daily(iv("07:00", "23:00")), closures: closed("26/01/26", "20/02/26"), menu: "asian",
     },
   ]),
-  ...menu("cc-drinks", [
+  ...block("music-island", [
     {
-      name: "Teh Tarik",
-      price: 2.8,
-      category: "Drinks",
-      emoji: "🧋",
-      description: "Pulled milk tea, hot or iced.",
-      tags: ["halal", "vegetarian"],
-      ingredients: ["Black tea", "Condensed milk", "Evaporated milk", "Sugar"],
-    },
-    {
-      name: "Milo Ais",
-      price: 3.5,
-      category: "Drinks",
-      emoji: "🥤",
-      description: "Iced chocolate malt drink.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Sirap Bandung",
-      price: 3.0,
-      category: "Drinks",
-      emoji: "🌸",
-      description: "Rose syrup with milk, served iced.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Fresh Lime Juice",
-      price: 4.0,
-      category: "Drinks",
-      emoji: "🍋",
-      description: "Freshly squeezed lime with sour plum.",
-      tags: ["halal", "vegetarian"],
+      lot: "GF", name: "Lake Front Café", cuisine: "Café", cuisineI18n: { zh: "咖啡厅" },
+      hours: daily(iv("09:00", "24:00")), closures: closed("17/02/26"), menu: "cafe",
     },
   ]),
-  ...menu("lc-cafe", [
+  ...block("a3", [
     {
-      name: "Iced Latte",
-      price: 9.0,
-      category: "Drinks",
-      emoji: "☕",
-      description: "Double shot espresso with fresh milk over ice.",
-      tags: ["vegetarian"],
-      priceHistory: [{ date: "2026-05-01", price: 8.0 }],
-    },
-    {
-      name: "Americano",
-      price: 7.0,
-      category: "Drinks",
-      emoji: "☕",
-      description: "Espresso topped with hot water.",
-      tags: ["vegetarian"],
-    },
-    {
-      name: "Matcha Latte",
-      price: 10.5,
-      category: "Drinks",
-      emoji: "🍵",
-      description: "Japanese matcha whisked with milk.",
-      tags: ["vegetarian", "new"],
-    },
-    {
-      name: "Kaya Butter Toast Set",
-      price: 6.5,
-      category: "Bread & Snacks",
-      emoji: "🍞",
-      description: "Toast with kaya and butter, two soft-boiled eggs and a drink.",
-      tags: ["halal", "vegetarian"],
-      ingredients: ["White bread", "Kaya (coconut jam)", "Butter", "Eggs", "Soy sauce", "White pepper"],
+      lot: "GF", name: "Zus Coffee", cuisine: "Café", cuisineI18n: { zh: "咖啡厅" },
+      hours: daily(iv("08:00", "21:40")), closures: closed("16/02/26", "18/02/26"), menu: "coffee",
     },
   ]),
-  ...menu("lc-bakery", [
+  ...block("iaec", [
     {
-      name: "Chicken Pie",
-      price: 5.5,
-      category: "Bread & Snacks",
-      emoji: "🥧",
-      description: "Flaky pastry filled with creamy chicken and vegetables.",
-      tags: ["halal"],
+      lot: "GF", name: "Cotti Coffee", cuisine: "Café", cuisineI18n: { zh: "咖啡厅" },
+      hours: daily(iv("08:00", "22:00")), closures: closed("17/02/26", "18/02/26"), menu: "coffee",
     },
     {
-      name: "Butter Croissant",
-      price: 4.5,
-      category: "Bread & Snacks",
-      emoji: "🥐",
-      description: "Freshly baked every morning.",
-      tags: ["vegetarian"],
-      soldOut: true,
-    },
-    {
-      name: "Burnt Cheesecake Slice",
-      price: 9.5,
-      category: "Dessert",
-      emoji: "🍰",
-      description: "Basque-style burnt cheesecake.",
-      tags: ["vegetarian"],
-    },
-  ]),
-  ...menu("rc-mamak", [
-    {
-      name: "Roti Canai",
-      price: 2.0,
-      category: "Bread & Snacks",
-      emoji: "🫓",
-      description: "Flaky flatbread with dhal and fish curry.",
-      tags: ["halal", "vegetarian"],
-      ingredients: ["Flour", "Ghee", "Egg", "Dhal curry", "Fish curry"],
-    },
-    {
-      name: "Maggi Goreng",
-      price: 7.0,
-      category: "Noodles",
-      emoji: "🍜",
-      description: "Stir-fried instant noodles with egg, vegetables and chilli.",
-      tags: ["halal", "spicy"],
-    },
-    {
-      name: "Nasi Kandar",
-      price: 10.0,
-      category: "Rice",
-      emoji: "🍛",
-      description: "Rice flooded with mixed curries, fried chicken and vegetables.",
-      tags: ["halal", "spicy"],
-    },
-    {
-      name: "Roti Telur Bawang",
-      price: 3.5,
-      category: "Bread & Snacks",
-      emoji: "🫓",
-      description: "Roti with egg and onion.",
-      tags: ["halal"],
-    },
-    {
-      name: "Mee Goreng Mamak",
-      price: 7.5,
-      category: "Noodles",
-      emoji: "🍝",
-      description: "Spicy fried yellow noodles with tofu, potato and squid.",
-      tags: ["halal", "spicy", "seafood"],
-    },
-  ]),
-  ...menu("rc-korean", [
-    {
-      name: "Bibimbap",
-      price: 13.5,
-      category: "Rice",
-      emoji: "🥗",
-      description: "Rice bowl with marinated beef, vegetables, egg and gochujang.",
-      tags: ["halal", "spicy"],
-    },
-    {
-      name: "Kimchi Fried Rice",
-      price: 11.0,
-      category: "Rice",
-      emoji: "🍳",
-      description: "Fried rice with kimchi and a sunny-side-up egg.",
-      tags: ["halal", "spicy"],
-    },
-    {
-      name: "Tteokbokki",
-      price: 9.0,
-      category: "Bread & Snacks",
-      emoji: "🌶️",
-      description: "Chewy rice cakes in sweet and spicy sauce with fish cake.",
-      tags: ["halal", "spicy", "seafood", "new"],
-    },
-  ]),
-  ...menu("rc-dessert", [
-    {
-      name: "ABC (Ais Batu Campur)",
-      price: 5.0,
-      category: "Dessert",
-      emoji: "🍧",
-      description: "Shaved ice with red beans, corn, jelly, syrup and evaporated milk.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Cendol",
-      price: 4.5,
-      category: "Dessert",
-      emoji: "🍨",
-      description: "Pandan jelly, coconut milk and gula melaka over shaved ice.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Mango Sago",
-      price: 6.5,
-      category: "Dessert",
-      emoji: "🥭",
-      description: "Chilled mango cream with sago pearls and pomelo.",
-      tags: ["vegetarian"],
-    },
-  ]),
-  ...menu("bd-noodle", [
-    {
-      name: "Wantan Mee",
-      price: 7.5,
-      category: "Noodles",
-      emoji: "🍜",
-      description: "Springy egg noodles with char siu, wantan and choy sum.",
-    },
-    {
-      name: "Pan Mee Soup",
-      price: 8.0,
-      category: "Noodles",
-      emoji: "🍲",
-      description: "Hand-torn noodles in anchovy broth with minced meat and mushrooms.",
-      tags: ["seafood"],
-    },
-    {
-      name: "Chilli Pan Mee",
-      price: 9.0,
-      category: "Noodles",
-      emoji: "🌶️",
-      description: "Dry pan mee with chilli flakes, poached egg and crispy anchovies.",
-      tags: ["spicy", "seafood"],
-    },
-    {
-      name: "Curry Laksa",
-      price: 9.5,
-      category: "Noodles",
-      emoji: "🍜",
-      description: "Coconut curry noodle soup with tofu puffs, prawns and cockles.",
-      tags: ["spicy", "seafood"],
-      ingredients: ["Yellow noodles", "Bee hoon", "Curry coconut broth", "Tofu puffs", "Prawns", "Cockles", "Bean sprouts"],
-    },
-  ]),
-  ...menu("bd-chicken", [
-    {
-      name: "Roasted Chicken Rice",
-      price: 8.0,
-      category: "Rice",
-      emoji: "🍗",
-      description: "Roasted chicken with fragrant rice, chilli and ginger sauce.",
-      tags: ["halal"],
-      priceHistory: [
-        { date: "2026-01-01", price: 7.0 },
-        { date: "2026-07-01", price: 7.5 },
-      ],
-    },
-    {
-      name: "Steamed Chicken Rice",
-      price: 8.0,
-      category: "Rice",
-      emoji: "🍚",
-      description: "Hainanese steamed chicken with oily rice and soup.",
-      tags: ["halal"],
-    },
-    {
-      name: "Chicken Rice + Egg Combo",
-      price: 9.5,
-      category: "Rice",
-      emoji: "🥚",
-      description: "Chicken rice with a braised egg and bean sprouts.",
-      tags: ["halal"],
-    },
-  ]),
-  ...menu("bd-veg", [
-    {
-      name: "Vegetarian Economy Rice",
-      price: 6.5,
-      category: "Rice",
-      emoji: "🥬",
-      description: "Rice with three vegetable dishes of your choice.",
-      tags: ["vegetarian"],
-    },
-    {
-      name: "Vegetarian Curry Mee",
-      price: 7.5,
-      category: "Noodles",
-      emoji: "🍜",
-      description: "Curry noodles with mock meat, tofu and long beans.",
-      tags: ["vegetarian", "spicy"],
-    },
-    {
-      name: "Lei Cha (Thunder Tea Rice)",
-      price: 9.0,
-      category: "Rice",
-      emoji: "🍵",
-      description: "Brown rice with chopped greens, peanuts and herbal tea soup.",
-      tags: ["vegetarian", "contains-nuts"],
-    },
-  ]),
-  ...menu("lk-kiosk", [
-    {
-      name: "Curry Puff",
-      price: 1.8,
-      category: "Bread & Snacks",
-      emoji: "🥟",
-      description: "Spiced potato and chicken in a crispy pastry.",
-      tags: ["halal", "spicy"],
-    },
-    {
-      name: "Kaya Bun",
-      price: 2.5,
-      category: "Bread & Snacks",
-      emoji: "🍞",
-      description: "Soft bun filled with kaya.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Onigiri (Tuna Mayo)",
-      price: 4.5,
-      category: "Rice",
-      emoji: "🍙",
-      description: "Rice ball with tuna mayo, wrapped in seaweed.",
-      tags: ["halal", "seafood"],
-    },
-    {
-      name: "Bottled Water",
-      price: 1.5,
-      category: "Drinks",
-      emoji: "💧",
-      description: "500 ml mineral water.",
-      tags: ["halal", "vegetarian"],
-    },
-    {
-      name: "Soy Bean Milk",
-      price: 2.5,
-      category: "Drinks",
-      emoji: "🥛",
-      description: "Fresh soy milk, less sweet.",
-      tags: ["halal", "vegetarian"],
+      lot: "LG", name: "Boyaxuan Chinese Restaurant 博雅轩中餐厅", cuisine: "Chinese Cuisine", cuisineI18n: { zh: "中餐" },
+      hours: daily(iv("11:00", "14:30"), iv("16:30", "22:00")), menu: "chinese-restaurant",
     },
   ]),
 ];
+
+export const stalls: Stall[] = allStalls.map((s) => {
+  const copy = { ...s };
+  delete copy.menu;
+  return copy;
+});
+
+export const dishes: Dish[] = allStalls.flatMap((s) => (s.menu ? dummyMenu(s.id, s.canteenId, s.menu) : []));

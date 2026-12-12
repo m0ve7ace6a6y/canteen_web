@@ -17,8 +17,6 @@ import {
 import type { Review } from "@/lib/types";
 import { StarInput, Stars } from "./Stars";
 
-type Sort = "helpful" | "newest" | "highest" | "lowest";
-
 export function RatingSummary({ dishId }: { dishId: string }) {
   const t = useT();
   const reviews = useAllReviews();
@@ -80,7 +78,7 @@ function ReviewForm({ dishId, existing, onDone }: { dishId: string; existing?: R
           onChange={(e) => { setComment(e.target.value.slice(0, MAX_COMMENT)); setError(""); }}
           rows={4}
           placeholder={t("review.placeholder")}
-          className="w-full resize-y rounded-xl bg-stone-50 p-3 text-[15px] ring-1 ring-stone-200 outline-none focus:bg-white focus:ring-2 focus:ring-orange-400"
+          className="w-full resize-y rounded-xl bg-stone-50 p-3 text-base ring-1 ring-stone-200 outline-none focus:bg-white focus:ring-2 focus:ring-orange-400"
         />
         <p className="text-right text-xs text-stone-400">
           {comment.length}/{MAX_COMMENT}
@@ -104,10 +102,9 @@ function ReviewForm({ dishId, existing, onDone }: { dishId: string; existing?: R
 }
 
 function ReviewCard({ review, mine }: { review: Review; mine: boolean }) {
-  const { helpful, reported } = useStore();
+  const { reported } = useStore();
   const t = useT();
   const lang = useLang();
-  const voted = helpful.includes(review.id);
   const [confirmReport, setConfirmReport] = useState(false);
   return (
     <article className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
@@ -133,23 +130,13 @@ function ReviewCard({ review, mine }: { review: Review; mine: boolean }) {
         </div>
       </header>
       <p className="mt-3 whitespace-pre-line text-[15px] text-stone-700">{review.comment}</p>
-      <footer className="mt-3 flex items-center gap-4 text-xs text-stone-500">
-        {!mine && (
-          <button
-            onClick={() => actions.toggleHelpful(review.id)}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 ring-1 ${voted ? "bg-orange-50 text-orange-700 ring-orange-200" : "ring-stone-200 hover:bg-stone-50"}`}
-          >
-            👍 {t("review.helpful")}
-            {review.helpful > 0 && ` · ${review.helpful}`}
-          </button>
-        )}
-        {mine && review.helpful > 0 && <span>👍 {t("review.helpfulCount", { n: review.helpful })}</span>}
+      <footer className="mt-2 flex justify-end text-xs text-stone-400">
         {mine ? (
-          <button onClick={() => actions.deleteReview(review.id)} className="ml-auto text-red-600 hover:underline">
+          <button onClick={() => actions.deleteReview(review.id)} className="text-red-600 hover:underline">
             {t("review.delete")}
           </button>
         ) : reported.includes(review.id) ? null : confirmReport ? (
-          <span className="ml-auto flex items-center gap-2">
+          <span className="flex items-center gap-2">
             {t("review.reportQ")}
             <button onClick={() => actions.report(review.id)} className="font-semibold text-red-600 hover:underline">
               {t("review.reportYes")}
@@ -159,7 +146,7 @@ function ReviewCard({ review, mine }: { review: Review; mine: boolean }) {
             </button>
           </span>
         ) : (
-          <button onClick={() => setConfirmReport(true)} className="ml-auto hover:text-stone-800 hover:underline">
+          <button onClick={() => setConfirmReport(true)} className="hover:text-stone-700 hover:underline">
             {t("review.report")}
           </button>
         )}
@@ -172,27 +159,11 @@ export function ReviewSection({ dishId }: { dishId: string }) {
   const { user } = useStore();
   const t = useT();
   const all = useAllReviews();
-  const [sort, setSort] = useState<Sort>("helpful");
-  const [starFilter, setStarFilter] = useState(0);
   const [editing, setEditing] = useState(false);
 
   const reviews = all.filter((r) => r.dishId === dishId);
   const mine = user ? reviews.find((r) => r.authorId === user.id && r.id.startsWith("local-")) : undefined;
-  const others = reviews
-    .filter((r) => r !== mine)
-    .filter((r) => !starFilter || r.rating === starFilter)
-    .sort((a, b) => {
-      switch (sort) {
-        case "newest":
-          return b.createdAt.localeCompare(a.createdAt);
-        case "highest":
-          return b.rating - a.rating || b.createdAt.localeCompare(a.createdAt);
-        case "lowest":
-          return a.rating - b.rating || b.createdAt.localeCompare(a.createdAt);
-        default:
-          return b.helpful - a.helpful || b.createdAt.localeCompare(a.createdAt);
-      }
-    });
+  const others = reviews.filter((r) => r !== mine).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <section id="reviews" className="scroll-mt-24 space-y-4">
@@ -228,41 +199,13 @@ export function ReviewSection({ dishId }: { dishId: string }) {
         </button>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <h3 className="text-lg font-semibold">
-          {mine ? t("review.others") : t("review.title")} <span className="text-stone-400">({others.length})</span>
-        </h3>
-        <div className="flex gap-2">
-          <select
-            value={starFilter}
-            onChange={(e) => setStarFilter(Number(e.target.value))}
-            className="h-9 rounded-lg bg-white px-2 text-sm ring-1 ring-stone-200"
-            aria-label={t("review.allStars")}
-          >
-            <option value={0}>{t("review.allStars")}</option>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>
-                {t("review.nStars", { n })}
-              </option>
-            ))}
-          </select>
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as Sort)}
-            className="h-9 rounded-lg bg-white px-2 text-sm ring-1 ring-stone-200"
-            aria-label={t("browse.sort")}
-          >
-            <option value="helpful">{t("review.sortHelpful")}</option>
-            <option value="newest">{t("review.sortNewest")}</option>
-            <option value="highest">{t("review.sortHighest")}</option>
-            <option value="lowest">{t("review.sortLowest")}</option>
-          </select>
-        </div>
-      </div>
+      <h3 className="pt-2 text-lg font-semibold">
+        {mine ? t("review.others") : t("review.title")} <span className="text-stone-400">({others.length})</span>
+      </h3>
 
       {others.length === 0 ? (
         <p className="rounded-2xl bg-white p-6 text-center text-sm text-stone-500 ring-1 ring-stone-200/70">
-          {reviews.length === 0 ? t("review.none") : t("review.noneFilter")}
+          {t("review.none")}
         </p>
       ) : (
         <div className="space-y-3">

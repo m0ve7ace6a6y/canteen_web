@@ -2,7 +2,7 @@
 
 A web app for XMUM students and staff: browse every canteen, its stalls, dishes and prices, see what's open right now, and rate dishes with stars and comments.
 
-> **Status:** UI prototype with dummy data. No backend yet: logins, reviews and favourites are saved in the browser (localStorage).
+> **Status:** UI prototype. Canteens (blocks), stalls and opening hours are real, from the official cafeteria operation hours table. **Dishes, prices, reviews and offers are dummy data.** No backend yet: logins, reviews and favourites are saved in the browser (localStorage).
 
 ## Run it
 
@@ -19,20 +19,22 @@ Other commands: `npm run build` (production build), `npm start` (serve the build
 
 ## Features
 
-- **Canteens:** list with search, live "Open now / Closing soon / Closed" badge in Malaysia time, weekly opening hours (weekday and weekend), payment methods.
-- **Dishes:** grouped by stall, price, tags (halal, vegetarian, spicy, nuts, seafood, new), sold-out state, optional ingredients.
-- **Search and filters:** text search (name, stall, canteen, ingredients), category, dietary tags, "no nuts", max price, minimum rating, canteen, open now, hide sold out; sort by rating, reviews, price or name. "Show more" paging for big menus.
-- **Ratings:** 1–5 stars with comment, one review per person per dish (edit or delete), "I ate this" confirmation, rating breakdown, sort and filter reviews, "helpful" votes.
-- **Moderation (basic):** report button, blocked-word filter, minimum comment length.
-- **Home page:** top this week, specials and offers, top rated, budget picks under RM 7, new on the menu, latest reviews.
-- **Favourites** and a **My reviews** page.
-- **Languages:** English, 中文, Bahasa Melayu, Русский (switcher in the header; follows the browser language on first visit).
+- **Home:** search, category tiles, all canteens with how many stalls are open right now (Malaysia time), and the top 5 dishes this week.
+- **Opening hours per stall:** off days, split hours (e.g. lunch break), closing after midnight, and CNY / semester-break closures.
+- **Dishes:** search, quick toggles (open now, halal, vegetarian), categories, sort by rating or price.
+- **Canteen page:** dishes grouped by stall with an open/closed badge, a stalls & opening hours panel, current offers.
+- **Dish page:** price, tags, ingredients (when known), star rating summary and reviews.
+- **Reviews:** 1–5 stars with a comment, one per person per dish (edit or delete), report button and a blocked-word filter.
+- **Favourites** (♥ in the header) and a **My reviews** page.
+- **Languages:** English, 中文, Bahasa Melayu, Русский.
+- **Phones:** bottom tab bar, phone-sized layout, and "Add to Home Screen" support so it opens like an app.
 
 ## Where things live
 
 | Path | What |
 | --- | --- |
-| `src/data/canteens.ts` | **Dummy** canteens, stalls and dishes. Replace with the real dataset. |
+| `src/data/canteens.ts` | Real blocks and stalls: lot, trade name, cuisine, weekly hours, off day, CNY / semester-break closure. Each stall picks a dummy menu. |
+| `src/data/dummyMenus.ts` | **Dummy** dishes per cuisine type. Replace with each stall's real menu. |
 | `src/data/seedReviews.ts` | Dummy reviews. |
 | `src/data/promotions.ts` | Dummy specials and offers. |
 | `src/lib/types.ts` | Data model (Canteen, Stall, Dish, Review, Promotion, CanteenAdmin…). |
@@ -43,6 +45,8 @@ Other commands: `npm run build` (production build), `npm start` (serve the build
 | `src/app/` | Pages (Next.js App Router). |
 
 ### Adding real data
+
+Hours are written in `src/data/canteens.ts` with small helpers (`daily`, `weekdayWeekend`, `offOn`). A closing time past midnight is written as `24:00` (midnight) or `26:00` (2 AM).
 
 Each dish needs: `name`, `price`, `category`, `emoji`, `description`, and optionally `tags`, `ingredients`, `soldOut`, and translated names in `nameI18n` (e.g. `{ zh: "椰浆饭" }`). Dish ids are generated from the stall id and dish name.
 
