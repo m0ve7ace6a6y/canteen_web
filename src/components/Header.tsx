@@ -8,10 +8,8 @@ import { LANGS, type Key, type Lang } from "@/lib/i18n";
 import { actions, useStore, useT } from "@/lib/store";
 
 const NAV: { href: string; label: Key }[] = [
-  { href: "/", label: "nav.home" },
   { href: "/canteens", label: "nav.canteens" },
   { href: "/dishes", label: "nav.dishes" },
-  { href: "/favorites", label: "nav.favorites" },
 ];
 
 function LangSelect({ className = "" }: { className?: string }) {
@@ -33,6 +31,17 @@ function LangSelect({ className = "" }: { className?: string }) {
       </select>
       <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm">🌐</span>
     </label>
+  );
+}
+
+function FavLink({ count, label, className = "" }: { count: number; label: string; className?: string }) {
+  return (
+    <Link href="/favorites" aria-label={label} title={label} className={`relative grid h-9 w-9 place-items-center rounded-full hover:bg-stone-100 ${className}`}>
+      <span className="text-lg text-rose-500">♥</span>
+      {count > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{count}</span>
+      )}
+    </Link>
   );
 }
 
@@ -60,14 +69,12 @@ export function Header() {
               className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${isActive(n.href) ? "bg-orange-50 text-orange-700" : "text-stone-600 hover:bg-stone-100"}`}
             >
               {t(n.label)}
-              {n.href === "/favorites" && favorites.length > 0 && (
-                <span className="ml-1 rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{favorites.length}</span>
-              )}
             </Link>
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <LangSelect />
+          <FavLink count={favorites.length} label={t("nav.favorites")} />
           {user ? (
             <>
               <Link href="/me" className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-sm hover:bg-stone-100">
@@ -87,6 +94,7 @@ export function Header() {
           )}
         </div>
         <LangSelect className="ml-auto md:hidden" />
+        <FavLink count={favorites.length} label={t("nav.favorites")} className="md:hidden" />
         <button
           className="grid h-10 w-10 place-items-center rounded-lg hover:bg-stone-100 md:hidden"
           aria-label={t("nav.menu")}

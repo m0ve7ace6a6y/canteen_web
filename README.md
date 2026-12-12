@@ -19,14 +19,13 @@ Other commands: `npm run build` (production build), `npm start` (serve the build
 
 ## Features
 
-- **Canteens:** list with search, live "Open now / Closing soon / Closed" badge in Malaysia time, weekly opening hours (weekday and weekend), payment methods.
-- **Dishes:** grouped by stall, price, tags (halal, vegetarian, spicy, nuts, seafood, new), sold-out state, optional ingredients.
-- **Search and filters:** text search (name, stall, canteen, ingredients), category, dietary tags, "no nuts", max price, minimum rating, canteen, open now, hide sold out; sort by rating, reviews, price or name. "Show more" paging for big menus.
-- **Ratings:** 1–5 stars with comment, one review per person per dish (edit or delete), "I ate this" confirmation, rating breakdown, sort and filter reviews, "helpful" votes.
-- **Moderation (basic):** report button, blocked-word filter, minimum comment length.
-- **Home page:** top this week, specials and offers, top rated, budget picks under RM 7, new on the menu, latest reviews.
-- **Favourites** and a **My reviews** page.
-- **Languages:** English, 中文, Bahasa Melayu, Русский (switcher in the header; follows the browser language on first visit).
+- **Home:** search, quick links, all canteens with a live "Open now / Closed" badge (Malaysia time), and the top 5 dishes this week.
+- **Dishes:** search, quick toggles (open now, halal, vegetarian), categories, sort by rating or price.
+- **Canteen page:** dishes grouped by stall, weekly opening hours, payment methods, current offers.
+- **Dish page:** price, tags, ingredients (when known), star rating summary and reviews.
+- **Reviews:** 1–5 stars with a comment, one per person per dish (edit or delete), report button and a blocked-word filter.
+- **Favourites** (♥ in the header) and a **My reviews** page.
+- **Languages:** English, 中文, Bahasa Melayu, Русский.
 
 ## Where things live
 

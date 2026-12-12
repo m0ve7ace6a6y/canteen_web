@@ -7,7 +7,7 @@ import { HoursTable } from "@/components/HoursTable";
 import { CanteenOffers } from "@/components/CanteenOffers";
 import { OpenBadge } from "@/components/OpenBadge";
 import { T } from "@/components/T";
-import { canteens, dishesOfCanteen, getCanteen, stallsOf } from "@/lib/data";
+import { canteens, dishesOfCanteen, getCanteen } from "@/lib/data";
 
 export function generateStaticParams() {
   return canteens.map((c) => ({ id: c.id }));
@@ -23,7 +23,6 @@ export default async function CanteenPage({ params }: PageProps<"/canteens/[id]"
   const { id } = await params;
   const canteen = getCanteen(id);
   if (!canteen) notFound();
-  const stalls = stallsOf(canteen.id);
   const items = dishesOfCanteen(canteen.id);
 
   return (
@@ -49,13 +48,6 @@ export default async function CanteenPage({ params }: PageProps<"/canteens/[id]"
 
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_280px]">
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap gap-2">
-            {stalls.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="rounded-full bg-white px-3 py-1 text-sm text-stone-700 ring-1 ring-stone-200 hover:ring-stone-400">
-                {s.name}
-              </a>
-            ))}
-          </div>
           <Suspense>
             <DishBrowser dishes={items} scopeCanteenId={canteen.id} />
           </Suspense>

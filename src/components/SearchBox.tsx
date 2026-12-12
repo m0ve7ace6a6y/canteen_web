@@ -2,7 +2,8 @@
 
 import { useT } from "@/lib/store";
 
-export function HomeSearch() {
+/** Home page search: sends the query to the dishes page. */
+export function SearchBox() {
   const t = useT();
   return (
     <form action="/dishes" className="mt-6 flex max-w-xl gap-2">
