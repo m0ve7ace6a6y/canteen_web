@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { getCanteen, getDish, ratingStats } from "@/lib/data";
+import { getCanteen, getDish, getStall, ratingStats } from "@/lib/data";
 import { localized, useAllReviews, useLang, useNow, useT } from "@/lib/store";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -52,7 +52,9 @@ export function WeeklyTop() {
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-orange-50 text-2xl">{dish.emoji}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{localized(lang, dish.name, dish.nameI18n)}</p>
-                <p className="truncate text-sm text-stone-500">{getCanteen(dish.canteenId)?.name}</p>
+                <p className="truncate text-sm text-stone-500">
+                  {getStall(dish.stallId)?.name} · {getCanteen(dish.canteenId)?.name}
+                </p>
               </div>
               <div className="flex shrink-0 items-center gap-1 text-sm">
                 <span className="text-amber-400">★</span>

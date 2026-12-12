@@ -5,7 +5,8 @@ import { formatPrice, getCanteen, getDish, getStall } from "@/lib/data";
 import type { Key } from "@/lib/i18n";
 import { localized, useActivePromotions, useLang, useT } from "@/lib/store";
 import { FavoriteButton } from "./FavoriteButton";
-import { OpenBadge } from "./OpenBadge";
+import { StallBadge } from "./OpenBadge";
+import { StallHoursDetail } from "./StallHours";
 import { ReviewSection } from "./Reviews";
 import { Tag } from "./Tag";
 
@@ -67,8 +68,14 @@ export function DishDetail({ id }: { id: string }) {
                 <Link href={`/canteens/${canteen.id}`} className="font-medium text-stone-800 hover:text-orange-600">
                   {localized(lang, canteen.name, canteen.nameI18n)}
                 </Link>
-                <OpenBadge canteen={canteen} detailed />
+                <StallBadge stall={stall} detailed />
               </div>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer text-stone-500 hover:text-stone-800">🕒 {t("canteen.hours")}</summary>
+                <div className="mt-2">
+                  <StallHoursDetail stall={stall} />
+                </div>
+              </details>
             </div>
           </div>
 

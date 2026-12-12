@@ -3,11 +3,12 @@
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { categories, getCanteen, getStall, stalls as allStalls } from "@/lib/data";
-import { openStatus } from "@/lib/hours";
+import { stallStatus } from "@/lib/hours";
 import type { Key } from "@/lib/i18n";
-import { NO_RATING, useNow, useRatings, useT } from "@/lib/store";
+import { NO_RATING, localized, useLang, useNow, useRatings, useT } from "@/lib/store";
 import type { Dish, DishCategory } from "@/lib/types";
 import { DishCard } from "./DishCard";
+import { StallBadge } from "./OpenBadge";
 
 type Sort = "top" | "price-asc";
 type Toggle = "halal" | "vegetarian" | "open";
@@ -32,6 +33,7 @@ export function DishBrowser({
   const ratings = useRatings();
   const now = useNow();
   const t = useT();
+  const lang = useLang();
 
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState<DishCategory | "">((params.get("category") as DishCategory) ?? "");
@@ -49,8 +51,8 @@ export function DishBrowser({
       if (toggles.includes("halal") && !d.tags.includes("halal")) return false;
       if (toggles.includes("vegetarian") && !d.tags.includes("vegetarian")) return false;
       if (toggles.includes("open") && now) {
-        const c = getCanteen(d.canteenId);
-        if (!c || !openStatus(c, now).open) return false;
+        const st = getStall(d.stallId);
+        if (!st || !stallStatus(st, now).open) return false;
       }
       if (q) {
         const hay = [
@@ -58,6 +60,8 @@ export function DishBrowser({
           ...Object.values(d.nameI18n ?? {}),
           d.description,
           getStall(d.stallId)?.name,
+          getStall(d.stallId)?.cuisine,
+          ...Object.values(getStall(d.stallId)?.cuisineI18n ?? {}),
           getCanteen(d.canteenId)?.name,
           ...(d.ingredients ?? []),
         ]
@@ -141,8 +145,14 @@ export function DishBrowser({
         <div className="mt-6 space-y-8">
           {stallGroups.map(({ stall, items }) => (
             <section key={stall.id} id={stall.id} className="scroll-mt-40">
-              <h3 className="mb-3 text-lg font-semibold">{stall.name}</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="text-lg font-semibold">{stall.name}</h3>
+                <StallBadge stall={stall} />
+                <p className="w-full text-sm text-stone-500">
+                  {t("stall.lot", { lot: stall.lot })} · {localized(lang, stall.cuisine, stall.cuisineI18n)}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {items.map((d) => (
                   <DishCard key={d.id} dish={d} showPlace={false} />
                 ))}
@@ -152,7 +162,7 @@ export function DishBrowser({
         </div>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 ${scopeCanteenId ? "" : "lg:grid-cols-3"}`}>
             {filtered.slice(0, limit).map((d) => (
               <DishCard key={d.id} dish={d} showPlace={!scopeCanteenId} />
             ))}
