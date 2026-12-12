@@ -30,7 +30,7 @@ export function DishDetail({ id }: { id: string }) {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <div className="flex flex-col gap-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200/70 sm:flex-row">
-            <div className="relative grid h-44 w-full shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100 text-8xl sm:w-44">
+            <div className="relative grid h-32 w-full shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100 text-7xl sm:h-44 sm:w-44 sm:text-8xl">
               <span className={dish.soldOut ? "opacity-40 grayscale" : ""}>{dish.emoji}</span>
               {dish.soldOut && (
                 <span className="absolute bottom-2 rounded-full bg-stone-800 px-3 py-1 text-xs font-semibold text-white">{t("dish.soldOutToday")}</span>

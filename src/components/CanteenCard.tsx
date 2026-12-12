@@ -16,17 +16,17 @@ export function CanteenCard({ canteen }: { canteen: Canteen }) {
       href={`/canteens/${canteen.id}`}
       className="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200/70 transition hover:-translate-y-0.5 hover:shadow-md"
     >
-      <div className={`relative flex h-28 items-end bg-gradient-to-br ${canteen.accent} p-4`}>
-        <span className="absolute right-4 top-3 text-5xl drop-shadow">{canteen.emoji}</span>
+      <div className={`relative flex h-20 items-end bg-gradient-to-br ${canteen.accent} p-3 sm:h-28 sm:p-4`}>
+        <span className="absolute right-4 top-3 text-4xl drop-shadow sm:text-5xl">{canteen.emoji}</span>
         <div className="rounded-full bg-white/95 shadow-sm">
           <OpenBadge canteen={canteen} />
         </div>
       </div>
-      <div className="p-4">
+      <div className="p-3 sm:p-4">
         <h3 className="text-lg font-semibold text-stone-900 group-hover:text-orange-600">{localized(lang, canteen.name, canteen.nameI18n)}</h3>
         <p className="text-sm text-stone-500">📍 {canteen.location}</p>
-        <p className="mt-2 line-clamp-2 text-sm text-stone-600">{canteen.description}</p>
-        <div className="mt-3 flex gap-4 text-xs text-stone-500">
+        <p className="mt-2 line-clamp-2 hidden text-sm text-stone-600 sm:block">{canteen.description}</p>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-500 sm:mt-3">
           <span>{t("canteen.stalls", { n: stallsOf(canteen.id).length })}</span>
           <span>{t("canteen.dishes", { n: items.length })}</span>
           {prices.length > 0 && (

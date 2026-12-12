@@ -46,7 +46,7 @@ export default async function CanteenPage({ params }: PageProps<"/canteens/[id]"
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_280px]">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 lg:grid-cols-[1fr_280px]">
         <div className="min-w-0">
           <Suspense>
             <DishBrowser dishes={items} scopeCanteenId={canteen.id} />

@@ -26,6 +26,7 @@ Other commands: `npm run build` (production build), `npm start` (serve the build
 - **Reviews:** 1–5 stars with a comment, one per person per dish (edit or delete), report button and a blocked-word filter.
 - **Favourites** (♥ in the header) and a **My reviews** page.
 - **Languages:** English, 中文, Bahasa Melayu, Русский.
+- **Phones:** bottom tab bar, phone-sized layout, and "Add to Home Screen" support so it opens like an app.
 
 ## Where things live
 

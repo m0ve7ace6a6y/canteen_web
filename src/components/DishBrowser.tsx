@@ -93,7 +93,7 @@ export function DishBrowser({
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-4 space-y-3 border-b border-stone-200/70 bg-stone-50/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 md:top-16 -mx-4 space-y-3 border-b border-stone-200/70 bg-stone-50/95 px-4 py-3 backdrop-blur">
         <div className="flex gap-2">
           <input
             value={query}
@@ -103,12 +103,12 @@ export function DishBrowser({
             }}
             placeholder={scopeCanteenId ? t("browse.searchCanteen") : t("browse.searchAll")}
             aria-label={t("browse.searchAll")}
-            className="h-11 min-w-0 flex-1 rounded-xl bg-white px-4 text-[15px] shadow-sm ring-1 ring-stone-200 outline-none placeholder:text-stone-400 focus:ring-2 focus:ring-orange-400"
+            className="h-11 min-w-0 flex-1 rounded-xl bg-white px-4 text-base shadow-sm ring-1 ring-stone-200 outline-none placeholder:text-stone-400 focus:ring-2 focus:ring-orange-400"
           />
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="h-11 rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-stone-200 outline-none"
+            className="h-11 w-28 shrink-0 rounded-xl bg-white px-2 text-sm shadow-sm sm:w-auto sm:px-3 ring-1 ring-stone-200 outline-none"
             aria-label={t("browse.sort")}
           >
             <option value="top">{t("sort.top")}</option>
@@ -142,7 +142,7 @@ export function DishBrowser({
           {stallGroups.map(({ stall, items }) => (
             <section key={stall.id} id={stall.id} className="scroll-mt-40">
               <h3 className="mb-3 text-lg font-semibold">{stall.name}</h3>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((d) => (
                   <DishCard key={d.id} dish={d} showPlace={false} />
                 ))}
@@ -152,7 +152,7 @@ export function DishBrowser({
         </div>
       ) : (
         <>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, limit).map((d) => (
               <DishCard key={d.id} dish={d} showPlace={!scopeCanteenId} />
             ))}

@@ -78,7 +78,7 @@ function ReviewForm({ dishId, existing, onDone }: { dishId: string; existing?: R
           onChange={(e) => { setComment(e.target.value.slice(0, MAX_COMMENT)); setError(""); }}
           rows={4}
           placeholder={t("review.placeholder")}
-          className="w-full resize-y rounded-xl bg-stone-50 p-3 text-[15px] ring-1 ring-stone-200 outline-none focus:bg-white focus:ring-2 focus:ring-orange-400"
+          className="w-full resize-y rounded-xl bg-stone-50 p-3 text-base ring-1 ring-stone-200 outline-none focus:bg-white focus:ring-2 focus:ring-orange-400"
         />
         <p className="text-right text-xs text-stone-400">
           {comment.length}/{MAX_COMMENT}
